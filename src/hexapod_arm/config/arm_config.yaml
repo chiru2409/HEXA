@@ -1,0 +1,53 @@
+port: /dev/ttyACM1
+baudrate: 1000000
+calibrated: false
+geometry:
+  base_height: 0.1
+  upper_arm: 0.116
+  forearm: 0.135
+  tool: 0.12
+workspace:
+  r_min: 0.08
+  r_max: 0.32
+  z_min: 0.0
+  z_max: 0.4
+  pitch_min_deg: 20.0
+  pitch_max_deg: 180.0
+joints:
+  shoulder_pan:
+    id: 19
+    direction: 1
+    center_ticks: 2048
+    min_ticks: 1024
+    max_ticks: 3072
+  shoulder_lift:
+    id: 20
+    direction: 1
+    center_ticks: 2048
+    min_ticks: 1024
+    max_ticks: 3072
+  elbow_flex:
+    id: 21
+    direction: 1
+    center_ticks: 2048
+    min_ticks: 1024
+    max_ticks: 3072
+  wrist_flex:
+    id: 22
+    direction: 1
+    center_ticks: 2048
+    min_ticks: 1024
+    max_ticks: 3072
+  wrist_roll:
+    id: 23
+    direction: 1
+    center_ticks: 2048
+    min_ticks: 1024
+    max_ticks: 3072
+  gripper:
+    id: 24
+    closed_ticks: 2048
+    open_ticks: 2600
+poses:
+  stow: null
+  home: null

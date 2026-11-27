@@ -1,0 +1,45 @@
+%%{init: {'theme':'base','themeVariables':{'fontFamily':'Arial','fontSize':'15px','primaryColor':'#e7f1ff','primaryBorderColor':'#1c64f2','lineColor':'#64748b','clusterBkg':'#f8fafc','clusterBorder':'#cbd5e1','edgeLabelBackground':'#ffffff'}}}%%
+flowchart TB
+  subgraph LAPTOP["Operator laptop"]
+    direction LR
+    PAD["Xbox controller"] --> SENDER["joy_udp_sender<br/>UDP + shared token"]
+    RVIZ["RViz<br/>map, costmaps, goals"]
+  end
+
+  subgraph JETSON["Jetson Orin Nano  -  ROS 2 Humble"]
+    direction TB
+    subgraph CONTROL["Control"]
+      direction LR
+      RECV["joy_udp_receiver<br/>0.3 s failsafe"] --> TELEOP["xbox_teleop<br/>arm_xbox_teleop"]
+      TELEOP -->|cmd_vel_teleop| MUX["cmd_vel_mux<br/>LB override, e-stop"]
+      MUX -->|cmd_vel_out| GAIT["gait_node<br/>IK, tripod / wave"]
+    end
+    subgraph NAVSTACK["Mapping and navigation"]
+      direction LR
+      LIDAR["RPLidar A1M8"] --> FILT["scan_filter"] --> ODOM["laser_odometry<br/>scan matching"] --> SLAM["slam_toolbox"] --> NAV2["Nav2<br/>planner + controller"]
+    end
+    subgraph LEARN["Imitation learning"]
+      direction LR
+      CAM["USB camera"] --> REC["episode_recorder"]
+      CAM --> VLA["smolvla_client<br/>chunked playback"]
+    end
+    ARM["arm_node<br/>6-servo arm"]
+    DRV["sts3215_driver<br/>one shared servo bus"]
+    GAIT --> DRV
+    ARM --> DRV
+    TELEOP --> ARM
+    VLA --> ARM
+    NAV2 -->|cmd_vel| MUX
+  end
+
+  SERVOS["18 leg servos + 6 arm servos"]
+  POLICY["Colab GPU<br/>ACT / SmolVLA inference server"]
+  SENDER -. "Wi-Fi UDP" .-> RECV
+  RVIZ -. "Fast DDS discovery" .- NAV2
+  DRV --> SERVOS
+  VLA <-. "HTTPS tunnel" .-> POLICY
+
+  classDef hw fill:#fff4e5,stroke:#e8590c,color:#1a1a1a
+  classDef ext fill:#f3f0ff,stroke:#7048e8,color:#1a1a1a
+  class SERVOS,LIDAR,CAM,PAD hw
+  class SENDER,RVIZ,POLICY ext
